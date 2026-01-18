@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'/>
+<title>Documents</title>
+<link rel='stylesheet' href='/public/css/output.css'/>
+</head>
+<body class='bg-gray-50 text-gray-900'>
+<h1 class='text-2xl font-bold p-4'>Uploaded Documents</h1>
+
+<!-- Table section -->
+<div id="table-container" class="p-4">
+  <input id="docSearch" placeholder="Search..." class="border p-2 mb-3" />
+  <table id="docsTable" class="min-w-full text-sm border">
+    <thead class="bg-blue-600 text-white">
+      <tr>
+        <th data-col="filename" class="p-2 cursor-pointer text-center">File</th>
+        <th data-col="mimetype" class="p-2 cursor-pointer text-center">Type</th>
+        <th data-col="size_bytes" class="p-2 cursor-pointer text-center">Size</th>
+        <th data-col="status" class="p-2 cursor-pointer text-center">Status</th>
+        <th class="p-2 text-center">Actions</th>
+      </tr>
+    </thead>
+    <tbody id="docsTbody">
+      <% if (!docs || docs.length === 0) { %>
+        <tr><td colspan="5" class="p-3 text-gray-500">No documents uploaded.</td></tr>
+      <% } else { docs.forEach(d=>{ %>
+        <tr class="hover:bg-gray-50">
+          <td class="p-2 text-center"><%= d.filename %></td>
+          <td class="p-2 text-center"><%= d.mimetype %></td>
+          <td class="p-2 text-center" data-value="<%= d.size_bytes %>"><%= d.size_bytes %></td>
+          <td class="p-2 text-center"><%= d.status %></td>
+          <td class="p-2 text-center">
+            <form method="POST" action="/docs/<%= d.id %>/delete">
+              <button class="text-red-600">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) } %>
+    </tbody>
+  </table>
+
+  <div class="mt-4 flex gap-3">
+    <select id="pageSize" class="border p-1">
+      <option>10</option>
+      <option selected>25</option>
+      <option>50</option>
+    </select>
+
+    <button id="prevPage" class="border px-3 py-1">Prev</button>
+    <span id="pageInfo">Page 1</span>
+    <button id="nextPage" class="border px-3 py-1">Next</button>
+    <span id="totalInfo"></span>
+  </div>
+</div>
+
+<div class="p-4">
+<!-- Upload -->
+  <h2 class="text-lg font-semibold mb-4">Upload Document</h2>
+  <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data" class="space-y-3">
+    <input type="file" name="file" class="block w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" required />
+    <p class="text-xs text-gray-500">Allowed: .pdf, .txt, .md, .json, .doc, .docx, .csv, .xlsx (max <%= process.env.MAX_DOC_FILE_SIZE_MB || 25 %>MB)</p>
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Process</button>
+  </form>
+</div>
+
+<!-- Chat Section -->
+<div class="p-4">
+  <h2 class='text-xl font-semibold mb-3'>Chat</h2>
+  <div class='flex gap-3 mb-3'>
+    <input id='question' type='text' class='flex-1 border rounded px-3 py-2' placeholder='Ask something...'/>
+    <button onclick='askQuestion()' class='bg-emerald-600 text-white px-3 py-2 rounded'>Ask</button>
+  </div>
+
+  <!-- Enhanced chat box spacing -->
+  <div id='chat-box' class='space-y-4 max-h-128 overflow-y-auto border rounded p-3 bg-gray-50'>
+    <p class='text-gray-500 text-sm'>Your conversation will appear here...</p>
+  </div>
+</div>
+
+<script src='/public/js/app.js'></script>
+</body>
+</html>
